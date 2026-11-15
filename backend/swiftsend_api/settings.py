@@ -331,7 +331,7 @@ SWIFTSEND_INTEGRATIONS = {
     "stellar_source_secret": os.environ.get("STELLAR_SOURCE_SECRET", ""),
     "stellar_source_public_key": os.environ.get("STELLAR_SOURCE_PUBLIC_KEY", ""),
     "stellar_destination_public_key": os.environ.get("STELLAR_DESTINATION_PUBLIC_KEY", ""),
-    "stellar_asset_code": os.environ.get("STELLAR_ASSET_CODE", "USDC"),
+    "stellar_asset_code": os.environ.get("STELLAR_ASSET_CODE", "XLM"),
     "stellar_asset_issuer": os.environ.get("STELLAR_ASSET_ISSUER", ""),
     "anchor_provider": os.environ.get("STELLAR_ANCHOR_PROVIDER", ""),
     "on_ramp_provider": os.environ.get("ON_RAMP_PROVIDER", ""),

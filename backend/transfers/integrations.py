@@ -140,23 +140,26 @@ class StellarTestnetAnchorAdapter:
 
             # Build a minimal memo-bearing payment to self or a configured destination for evidence
             destination = cfg.get("stellar_destination_public_key") or source_public_key
-            asset_code = cfg.get("stellar_asset_code") or "XLM"
-            asset_issuer = cfg.get("stellar_asset_issuer") or ""
+            asset_code = (cfg.get("stellar_asset_code") or "XLM").strip().upper()
+            asset_issuer = (cfg.get("stellar_asset_issuer") or "").strip()
 
-            if asset_code == "XLM":
+            # Default to native XLM for a frictionless testnet showcase when issuer is not configured.
+            if asset_code == "XLM" or not asset_issuer:
                 asset = Asset.native()
+                asset_code = "XLM"
             else:
-                if not asset_issuer:
-                    raise Exception("STELLAR_ASSET_ISSUER required for non-native assets")
                 asset = Asset(asset_code, asset_issuer)
+
+            network_name = (cfg.get("stellar_network", "testnet") or "testnet").lower()
+            network_passphrase = Network.TESTNET_NETWORK_PASSPHRASE if network_name == "testnet" else Network.PUBLIC_NETWORK_PASSPHRASE
 
             tx = (
                 TransactionBuilder(
                     source_account=account,
-                    network_passphrase=Network.TESTNET_NETWORK_PASSPHRASE if cfg.get("stellar_network", "testnet") == "testnet" else Network.PUBLIC_NETWORK_PASSPHRASE,
+                    network_passphrase=network_passphrase,
                     base_fee=base_fee,
                 )
-                .add_text_memo(f"SWIFTSEND:{remittance.reference}")
+                .add_text_memo(f"SWIFTSEND:{remittance.reference}"[:28])
                 .append_payment_op(destination, asset, "0.0001")
                 .set_timeout(30)
                 .build()
