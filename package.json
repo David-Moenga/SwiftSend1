@@ -1,0 +1,7 @@
+{
+  "name": "swift-send1",
+  "private": true,
+  "scripts": {
+    "build": "cp -R dist/. ."
+  }
+}
