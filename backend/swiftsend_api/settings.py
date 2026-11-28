@@ -275,6 +275,17 @@ SIMPLE_JWT = {
 # EMAIL_HOST is set, the default SMTP backend targets localhost.
 # -------------------------------------------------------------------
 
+def _int_env(name, default):
+    """Parse an int env var; never let a malformed value break startup."""
+    raw = os.environ.get(name)
+    if raw is None or raw.strip() == "":
+        return default
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return default
+
+
 EMAIL_BACKEND = os.environ.get(
     "EMAIL_BACKEND",
     "django.core.mail.backends.smtp.EmailBackend",
@@ -282,7 +293,7 @@ EMAIL_BACKEND = os.environ.get(
 
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 
-EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587") or "587")
+EMAIL_PORT = _int_env("EMAIL_PORT", 587)
 
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 
@@ -292,7 +303,7 @@ EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
 
 EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "false").lower() == "true"
 
-EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "10") or "10")
+EMAIL_TIMEOUT = _int_env("EMAIL_TIMEOUT", 10)
 
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@swiftsend.com")
 
