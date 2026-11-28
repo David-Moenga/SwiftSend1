@@ -27,3 +27,20 @@ Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+
+
+## Waitlist register
+
+SwiftSend ships a waitlist so you can capture individuals who show interest in the product and reach out to them.
+
+**Public signup (no auth):** `POST /api/waitlist/` with `{ "name", "email", "phone?", "message?", "source?" }`. Only `email` is required; signing up twice with the same email returns `200 already_registered` instead of creating a duplicate. A hidden `website` honeypot field silently drops bot submissions. Frontend page: `/waitlist` (linked from the navbar/footer).
+
+**Admin (staff/superuser JWT):**
+- `GET /api/admin/waitlist/` — the register, with `?status=pending|notified|converted|unsubscribed` and `?search=` filters. Frontend page: `/admin/waitlist`.
+- `GET /api/admin/waitlist/<id>/`, `PATCH /api/admin/waitlist/<id>/` (e.g. `{"status": "converted"}`).
+- `GET /api/admin/waitlist/export/` — CSV download (`?status=` optional) so you can send updates in your own tooling.
+- `POST /api/admin/waitlist/notify/` — `{ "subject", "message", "ids?", "only_pending?", "dry_run?" }`. Sends an **individual** email to each interested person (nothing is shared between recipients; `unsubscribed` entries are skipped; nothing is ever sent automatically). Successful sends stamp `notified_at` and move `pending` → `notified`. `dry_run: true` returns the recipient list without sending. Failures are counted and reported per recipient.
+
+**Email delivery** uses `django.core.mail`. Configure SMTP via `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `DEFAULT_FROM_EMAIL`, `EMAIL_BACKEND`, `EMAIL_TIMEOUT` (see [`backend/.env.example`](backend/.env.example)). Without SMTP configured the register still works; use CSV export, or sends report honest `failed` counts.
+
+The same `WaitlistEntry` model is registered in Django admin at `/admin/waitlist/waitlistentry/`. Run `.venv/bin/python manage.py migrate` to create the table.
